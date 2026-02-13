@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>ذِكري - منصة الذكريات الرومانسية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="footer.css">
+    
+    <style>
+        :root {
+            --primary: #d44a5e;
+            --primary-dark: #b33a4c;
+            --primary-light: #ffe4e9;
+            --white: #ffffff;
+            --gray: #f8f9fa;
+            --shadow-sm: 0 4px 15px rgba(212,74,94,0.1);
+            --shadow-md: 0 8px 25px rgba(212,74,94,0.15);
+            --shadow-lg: 0 15px 35px rgba(212,74,94,0.2);
+            --gradient: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; width: 100%; scroll-behavior: smooth; }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #fff5f7 0%, #fff9fa 100%);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-heart {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-heart span {
+            position: absolute;
+            font-size: 20px;
+            color: rgba(212, 74, 94, 0.03);
+            animation: floatHeart 20s linear infinite;
+        }
+
+        @keyframes floatHeart {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.3; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        .main-content {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero { padding: 40px 20px; animation: fadeInUp 1s ease; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            font-size: 82px;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 30px 0 20px;
+            text-shadow: 3px 3px 6px rgba(212,74,94,0.2);
+            display: inline-block;
+            animation: glow 3s ease-in-out infinite;
+            position: relative;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 3px 3px 6px rgba(212,74,94,0.2); }
+            50% { text-shadow: 5px 5px 15px rgba(212,74,94,0.4); }
+        }
+
+        .logo::after {
+            content: '❤️';
+            font-size: 40px;
+            position: absolute;
+            top: -20px;
+            left: -50px;
+            animation: heartBeat 1.3s ease infinite;
+        }
+
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.3); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.3); }
+            70% { transform: scale(1); }
+        }
+
+        .tagline {
+            font-size: 26px;
+            color: var(--primary-dark);
+            margin-bottom: 50px;
+            font-weight: 500;
+            padding: 10px 30px;
+            background: rgba(255,255,255,0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            display: inline-block;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 16px 45px;
+            background: var(--gradient);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 70px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: none;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            animation: bounceIn 1s ease 0.4s both;
+            cursor: pointer;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); opacity: 0; }
+            60% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn::after {
+            content: '❤️';
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 35px;
+            margin: 50px 0;
+        }
+
+        .feature-card {
+            background: var(--white);
+            padding: 40px 25px;
+            border-radius: 30px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(212,74,94,0.1);
+            animation: fadeInScale 1s ease forwards;
+            opacity: 0;
+            transform: translateY(30px);
+            cursor: pointer;
+        }
+
+        .feature-card:nth-child(1) { animation-delay: 0.6s; }
+        .feature-card:nth-child(2) { animation-delay: 0.8s; }
+        .feature-card:nth-child(3) { animation-delay: 1s; }
+
+        @keyframes fadeInScale {
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .feature-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .feature-icon {
+            font-size: 58px;
+            margin-bottom: 25px;
+            display: inline-block;
+            transition: transform 0.6s;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: rotateY(360deg) scale(1.2);
+        }
+
+        .feature-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .feature-card p {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 768px) {
+            .logo { font-size: 58px; }
+            .logo::after { font-size: 30px; top: -15px; left: -35px; }
+            .tagline { font-size: 20px; padding: 8px 20px; }
+            .btn { padding: 14px 35px; font-size: 18px; }
+            .features { grid-template-columns: 1fr; gap: 25px; }
+        }
+
+        @media (max-width: 480px) {
+            .logo { font-size: 48px; }
+            .logo::after { font-size: 24px; top: -12px; left: -28px; }
+            .tagline { font-size: 17px; padding: 6px 15px; }
+            .btn { padding: 12px 30px; font-size: 16px; }
+            .feature-icon { font-size: 48px; }
+            .feature-card h3 { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-heart" id="bgHearts"></div>
+    
+    <div class="main-content">
+        <div class="hero">
+            <h1 class="logo">ذِكري</h1>
+            <p class="tagline">"لو بتحبها فعلاً… خليك فاكر كل لحظة ❤️"</p>
+            <a href="auth.html" class="btn">ابدأ رحلتك</a>
+        </div>
+        
+        <div class="features">
+            <div class="feature-card" onclick="window.location.href='auth.html'">
+                <div class="feature-icon">💑</div>
+                <h3>مساحة خاصة</h3>
+                <p>مكان آمن لكما فقط، بعيداً عن العالم</p>
+            </div>
+            <div class="feature-card" onclick="window.location.href='auth.html'">
+                <div class="feature-icon">📅</div>
+                <h3>عداد الأيام</h3>
+                <p>احسبوا كم يوماً مضى على حبكم</p>
+            </div>
+            <div class="feature-card" onclick="window.location.href='auth.html'">
+                <div class="feature-icon">📸</div>
+                <h3>حفظ الذكريات</h3>
+                <p>صوّر لحظاتكم الجميلة وشاركوها معاً</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="footer-container"></div>
+    <script src="footer-loader.js"></script>
+
+    <script>
+        function createHearts() {
+            const container = document.getElementById('bgHearts');
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('span');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 20 + 's';
+                heart.style.fontSize = (Math.random() * 30 + 10) + 'px';
+                container.appendChild(heart);
+            }
+        }
+        createHearts();
+    </script>
+</body>
+</html>

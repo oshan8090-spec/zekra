@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <!-- ✅ منع الكاش نهائياً على الجوال -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ذِكري - إنشاء حساب مشترك</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Cairo',sans-serif;background:#fff5f7;}
+        .container{max-width:600px;margin:40px auto;padding:20px;}
+        .form-container{background:#fff;padding:45px;border-radius:30px;box-shadow:0 4px 20px rgba(212,74,94,0.1);}
+        .logo-small{font-size:48px;color:#d44a5e;text-align:center;margin-bottom:10px;font-weight:700;}
+        h2{text-align:center;color:#333;margin-bottom:30px;}
+        .partner-box{background:#fff5f7;padding:25px;border-radius:20px;margin-bottom:25px;border:2px solid #ffe4e9;}
+        .partner-box h3{color:#d44a5e;margin-bottom:15px;display:flex;align-items:center;gap:10px;}
+        .form-group{margin-bottom:20px;}
+        label{display:block;margin-bottom:8px;color:#d44a5e;font-weight:600;}
+        input{width:100%;padding:14px;border:2px solid #ffe4e9;border-radius:15px;font-family:'Cairo';font-size:16px;transition:0.3s;}
+        input:focus{outline:none;border-color:#d44a5e;box-shadow:0 0 0 3px rgba(212,74,94,0.1);}
+        .btn{width:100%;padding:16px;background:#d44a5e;color:#fff;border:none;border-radius:50px;font-size:18px;font-family:'Cairo';cursor:pointer;font-weight:600;transition:0.3s;}
+        .btn:hover{background:#b33a4c;transform:translateY(-2px);box-shadow:0 5px 15px rgba(212,74,94,0.3);}
+        .btn:disabled{opacity:0.6;transform:none;}
+        .error-message{background:#ffe4e9;color:#d44a5e;padding:15px;border-radius:15px;margin-bottom:20px;border-right:4px solid #d44a5e;display:none;}
+        .success-message{background:#d4edda;color:#155724;padding:15px;border-radius:15px;margin-bottom:20px;border-right:4px solid #28a745;display:none;}
+        .auth-link{text-align:center;margin-top:25px;}
+        .auth-link a{color:#d44a5e;text-decoration:none;font-weight:600;}
+        .hint{display:block;color:#666;font-size:13px;margin-top:5px;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-container">
+            <h1 class="logo-small">ذِكري</h1>
+            <h2>ابدأوا رحلتكم معاً</h2>
+            
+            <form id="createForm">
+                <div class="partner-box">
+                    <h3>👤 الشريك الأول</h3>
+                    <div class="form-group">
+                        <label>الاسم</label>
+                        <input type="text" id="name1" placeholder="أحمد" required>
+                    </div>
+                    <div class="form-group">
+                        <label>البريد الإلكتروني</label>
+                        <input type="email" id="email1" placeholder="ahmed@email.com" required>
+                    </div>
+                </div>
+
+                <div class="partner-box">
+                    <h3>❤️ الشريك الثاني</h3>
+                    <div class="form-group">
+                        <label>الاسم</label>
+                        <input type="text" id="name2" placeholder="فاطمة" required>
+                    </div>
+                    <div class="form-group">
+                        <label>البريد الإلكتروني</label>
+                        <input type="email" id="email2" placeholder="fatma@email.com" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>🔐 كلمة المرور المشتركة</label>
+                    <input type="password" id="password" placeholder="******" required>
+                    <span class="hint">6 أحرف على الأقل - نفس كلمة السر للشريكين</span>
+                </div>
+                
+                <div class="form-group">
+                    <label>✅ تأكيد كلمة المرور</label>
+                    <input type="password" id="confirmPassword" placeholder="******" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>📅 تاريخ بداية العلاقة</label>
+                    <input type="date" id="startDate" required>
+                </div>
+                
+                <div id="errorMessage" class="error-message"></div>
+                <div id="successMessage" class="success-message"></div>
+                
+                <button type="submit" id="submitBtn" class="btn">
+                    إنشاء الحسابين المشتركين
+                </button>
+            </form>
+            
+            <p class="auth-link">
+                لديك حساب بالفعل؟ <a href="login.html">تسجيل الدخول</a>
+            </p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+        import { getAuth, createUserWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+        import { getFirestore, doc, setDoc } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCRmA384CjLw-pNdT8JiB5W5nXgpxw4LzY",
+            authDomain: "zekry-a1cae.firebaseapp.com",
+            projectId: "zekry-a1cae",
+            storageBucket: "zekry-a1cae.appspot.com",
+            messagingSenderId: "620374452382",
+            appId: "1:620374452382:web:07c2fc5f3443276288f38f"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        document.getElementById('createForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name1 = document.getElementById('name1').value.trim();
+            const name2 = document.getElementById('name2').value.trim();
+            const email1 = document.getElementById('email1').value.trim();
+            const email2 = document.getElementById('email2').value.trim();
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirmPassword').value;
+            const startDate = document.getElementById('startDate').value;
+            
+            if (!name1 || !name2 || !email1 || !email2 || !password || !confirm || !startDate) {
+                document.getElementById('errorMessage').textContent = '❌ جميع الحقول مطلوبة';
+                document.getElementById('errorMessage').style.display = 'block';
+                return;
+            }
+
+            if (email1 === email2) {
+                document.getElementById('errorMessage').textContent = '❌ يجب أن يكون البريدان مختلفان';
+                document.getElementById('errorMessage').style.display = 'block';
+                return;
+            }
+
+            if (password !== confirm) {
+                document.getElementById('errorMessage').textContent = '❌ كلمة المرور غير متطابقة';
+                document.getElementById('errorMessage').style.display = 'block';
+                return;
+            }
+
+            if (password.length < 6) {
+                document.getElementById('errorMessage').textContent = '❌ كلمة المرور 6 أحرف على الأقل';
+                document.getElementById('errorMessage').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').textContent = '⏳ جاري إنشاء الحسابات...';
+
+            try {
+                const user1 = await createUserWithEmailAndPassword(auth, email1, password);
+                const user2 = await createUserWithEmailAndPassword(auth, email2, password);
+                
+                const coupleId = user1.user.uid;
+                
+                await setDoc(doc(db, "couples", coupleId), {
+                    partner1: { name: name1, email: email1, uid: user1.user.uid },
+                    partner2: { name: name2, email: email2, uid: user2.user.uid },
+                    startDate: startDate,
+                    createdAt: new Date().toISOString(),
+                    coupleId: coupleId
+                });
+
+                await setDoc(doc(db, "users", user1.user.uid), {
+                    name: name1, email: email1, coupleId: coupleId, role: 'partner1'
+                });
+                
+                await setDoc(doc(db, "users", user2.user.uid), {
+                    name: name2, email: email2, coupleId: coupleId, role: 'partner2'
+                });
+
+                document.getElementById('successMessage').innerHTML = `
+                    ✅ تم إنشاء الحسابين بنجاح!<br>
+                    👤 ${name1} & ❤️ ${name2}<br>
+                    جاري تحويلك إلى صفحة تسجيل الدخول...
+                `;
+                document.getElementById('successMessage').style.display = 'block';
+                
+                await auth.signOut();
+                setTimeout(() => window.location.href = 'login.html', 2000);
+                
+            } catch (error) {
+                document.getElementById('errorMessage').textContent = error.code === 'auth/email-already-in-use' 
+                    ? '❌ أحد البريدين مستخدم بالفعل' 
+                    : '❌ ' + error.message;
+                document.getElementById('errorMessage').style.display = 'block';
+                document.getElementById('submitBtn').disabled = false;
+                document.getElementById('submitBtn').textContent = 'إنشاء الحسابين المشتركين';
+            }
+        });
+    </script>
+</body>
+</html>

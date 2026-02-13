@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ذِكري - تسجيل الدخول</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Cairo',sans-serif;background:#fff5f7;}
+        .container{max-width:450px;margin:80px auto;padding:20px;}
+        .form-container{background:#fff;padding:45px;border-radius:30px;box-shadow:0 4px 20px rgba(212,74,94,0.1);}
+        .logo-small{font-size:48px;color:#d44a5e;text-align:center;margin-bottom:10px;font-weight:700;}
+        h2{text-align:center;color:#333;margin-bottom:30px;}
+        .form-group{margin-bottom:25px;}
+        label{display:block;margin-bottom:8px;color:#d44a5e;font-weight:600;}
+        input{width:100%;padding:15px;border:2px solid #ffe4e9;border-radius:15px;font-family:'Cairo';font-size:16px;transition:0.3s;}
+        input:focus{outline:none;border-color:#d44a5e;box-shadow:0 0 0 3px rgba(212,74,94,0.1);}
+        .btn{width:100%;padding:16px;background:#d44a5e;color:#fff;border:none;border-radius:50px;font-size:18px;font-family:'Cairo';cursor:pointer;font-weight:600;transition:0.3s;}
+        .btn:hover{background:#b33a4c;transform:translateY(-2px);box-shadow:0 5px 15px rgba(212,74,94,0.3);}
+        .btn:disabled{opacity:0.6;transform:none;}
+        .error-message{background:#ffe4e9;color:#d44a5e;padding:15px;border-radius:15px;margin-bottom:20px;border-right:4px solid #d44a5e;display:none;}
+        .auth-link{text-align:center;margin-top:25px;}
+        .auth-link a{color:#d44a5e;text-decoration:none;font-weight:600;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-container">
+            <h1 class="logo-small">ذِكري</h1>
+            <h2>تسجيل الدخول</h2>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>📧 البريد الإلكتروني</label>
+                    <input type="email" id="email" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label>🔐 كلمة المرور</label>
+                    <input type="password" id="password" placeholder="******" required>
+                </div>
+                
+                <div id="errorMessage" class="error-message"></div>
+                
+                <button type="submit" id="submitBtn" class="btn">
+                    دخول
+                </button>
+            </form>
+            
+            <p class="auth-link">
+                ليس لديك حساب؟ <a href="create.html">إنشاء حساب جديد</a>
+            </p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+        import { getAuth, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+        import { getFirestore, doc, getDoc, collection, query, where, getDocs } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCRmA384CjLw-pNdT8JiB5W5nXgpxw4LzY",
+            authDomain: "zekry-a1cae.firebaseapp.com",
+            projectId: "zekry-a1cae",
+            storageBucket: "zekry-a1cae.appspot.com",
+            messagingSenderId: "620374452382",
+            appId: "1:620374452382:web:07c2fc5f3443276288f38f"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            
+            try {
+                document.getElementById('submitBtn').disabled = true;
+                document.getElementById('submitBtn').textContent = '⏳ جاري تسجيل الدخول...';
+                
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                const uid = userCredential.user.uid;
+                
+                let userData = null;
+                let coupleId = null;
+                
+                const userDoc = await getDoc(doc(db, "users", uid));
+                
+                if (userDoc.exists()) {
+                    userData = userDoc.data();
+                    coupleId = userData.coupleId;
+                } else {
+                    const couplesRef = collection(db, "couples");
+                    const q1 = query(couplesRef, where("partner1.email", "==", email));
+                    const snap1 = await getDocs(q1);
+                    
+                    if (!snap1.empty) {
+                        const data = snap1.docs[0].data();
+                        coupleId = snap1.docs[0].id;
+                        userData = { name: data.partner1?.name || email.split('@')[0], email, coupleId, role: 'partner1' };
+                    } else {
+                        const q2 = query(couplesRef, where("partner2.email", "==", email));
+                        const snap2 = await getDocs(q2);
+                        if (!snap2.empty) {
+                            const data = snap2.docs[0].data();
+                            coupleId = snap2.docs[0].id;
+                            userData = { name: data.partner2?.name || email.split('@')[0], email, coupleId, role: 'partner2' };
+                        }
+                    }
+                }
+                
+                if (coupleId && userData) {
+                    localStorage.setItem('currentUID', uid);
+                    localStorage.setItem('coupleId', coupleId);
+                    localStorage.setItem('userEmail', email);
+                    localStorage.setItem('userName', userData.name);
+                    localStorage.setItem('userRole', userData.role);
+                    window.location.href = 'dashboard.html';
+                }
+                
+            } catch (error) {
+                document.getElementById('errorMessage').textContent = '❌ البريد أو كلمة المرور غير صحيحة';
+                document.getElementById('errorMessage').style.display = 'block';
+                document.getElementById('submitBtn').disabled = false;
+                document.getElementById('submitBtn').textContent = 'دخول';
+            }
+        });
+    </script>
+</body>
+</html>
